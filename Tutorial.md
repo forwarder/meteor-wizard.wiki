@@ -41,17 +41,56 @@ Before we go ahead and start creating our forms, we have to first understand how
 Example: 
 
 ```
+
 <template name="stepOneForm">
-    {{> quickForm ... }} 
+    {{>  quickform id="stepOneFormId" doc=step.data schema=step.schema}}
 </template>
 
 <template name="stepTwoForm">
- {{#autoForm }}
+ {{#autoForm id="stepTwoFormId" doc=step.data schema=step.schema}}
    {{> afQuickField name="foo" }}
    {{> wizardButtons }}
  {{/autoForm }}
 
 <template name="stepThreeForm"}}
+  {{#autoForm id="stepThreeFormId" doc=step.data schema=step.schema}}
+    {{> afQuickField name="bar"}}
+    {{> wizardButtons}}
+  {{/autoForm}}
 </template>
 ``` 
+
+After defining your step templates, ensure that in your `steps`, you have accurately assigned the values for `template`, `formId` and `schema` in the `steps` properties.
+```
+Template.basicWizard.helpers({
+  steps: function () {
+    return [{
+      id: 'dynamic-step1',
+      title: 'Step 1',
+      formId: 'stepOneFormId',
+      template: 'stepOneForm',
+      schema: Schemas.stepOneSchema
+    }, {
+      id: 'dynamic-step2',
+      title: 'Step 2',
+      schema: Schemas.stepTwoSchema,
+      template: 'stepTwoForm',
+      formId: 'stepTwoFormId',
+
+    }, {
+      id: 'dynamic-step3',
+      title: 'Step 3',
+      schema: Schemas.stepThreeSchema,
+      template: 'stepThreeForm',
+      formId: 'stepThreeFormId',
+      onSubmit: function (data, wizard) {
+        var self = this;
+        console.log("this is submit");
+        console.log(self);
+      }
+    }];
+  }
+});
+```
+Once you have defined those properties, simply call `{{> wizard id="step-forms" steps=steps }}` to see the forms.
 
